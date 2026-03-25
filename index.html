@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Spotify Ultra Zenith - Advanced Music Workstation with Spotify Integration">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>Spotify Ultra Zenith | Premium Audio Experience</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ============================================
+       GLOBAL DESIGN SYSTEM - Neo-Glassmorphism
+    ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --spotify-green: #1DB954;
+            --spotify-green-glow: rgba(29, 185, 84, 0.3);
+            --obsidian-dark: #0a0a0f;
+            --charcoal-deep: #121217;
+            --glass-bg: rgba(18, 20, 27, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --transition-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--obsidian-dark), var(--charcoal-deep));
+            overflow: hidden;
+            height: 100vh;
+            color: var(--text-primary);
+        }
+
+        /* Dynamic Atmosphere Background */
+        .atmosphere-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            transition: background 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: radial-gradient(ellipse at 30% 40%, rgba(29, 185, 84, 0.1), rgba(10, 10, 15, 0.95));
+        }
+
+        .noise-texture::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.4;
+        }
+
+        /* Three-Column Grid Layout */
+        .zenith-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ============================================
+       LEFT SIDEBAR - Library Explorer
+    ============================================ */
+        .library-sidebar {
+            background: rgba(10, 12, 18, 0.85);
+            backdrop-filter: blur(40px) saturate(200%);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 28px 20px 20px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #fff, var(--spotify-green));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .pill-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .pill {
+            flex: 1;
+            padding: 8px 0;
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s var(--transition-spring);
+        }
+
+        .pill.active {
+            background: var(--spotify-green);
+            color: white;
+            border-color: var(--spotify-green);
+        }
+
+        .pill:active {
+            transform: scale(0.95);
+        }
+
+        .mode-toggle-section {
+            padding: 0 20px 16px;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 40px;
+            padding: 4px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 32px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active {
+            background: var(--spotify-green);
+            color: white;
+        }
+
+        .library-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 12px 20px 20px;
+        }
+
+        .playlist-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s var(--transition-spring);
+            margin-bottom: 4px;
+        }
+
+        .playlist-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(4px);
+        }
+
+        .playlist-card.liked {
+            position: relative;
+        }
+
+        .playlist-card.liked::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            background: radial-gradient(circle at 30% 50%, var(--spotify-green-glow), transparent);
+            opacity: 0.3;
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .playlist-image {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--spotify-green), #1ed760);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .playlist-info {
+            flex: 1;
+        }
+
+        .playlist-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .playlist-meta {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+       MAIN CENTRAL VIEW - Dynamic Content
+    ============================================ */
+        .main-view {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px 32px;
+            scroll-behavior: smooth;
+        }
+
+        .main-header {
+            margin-bottom: 32px;
+        }
+
+        .search-pill {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            border-radius: 60px;
+            padding: 14px 24px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-pill input {
+            background: transparent;
+            border: none;
+            color: white;
+            width: 100%;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-pill input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        /* Spotify Embed Container */
+        .spotify-embed-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 24px;
+            overflow: hidden;
+            margin-bottom: 32px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .spotify-embed-container iframe {
+            width: 100%;
+            height: 360px;
+            border: none;
+            display: block;
+        }
+
+        /* Quick Access Grid */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 48px;
+        }
+
+        .quick-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s var(--transition-spring);
+        }
+
+        .quick-card:active {
+            transform: scale(0.96);
+        }
+
+        .quick-card .artwork {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--spotify-green), #1ed760);
+            margin-bottom: 16px;
+        }
+
+        .quick-card h3 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+
+        .quick-card p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Recommendation Grid */
+        .shelf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 20px;
+        }
+
+        .shelf-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .rec-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s var(--transition-spring);
+        }
+
+        .rec-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .rec-card .artwork-large {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--spotify-green), #1ed760);
+            margin-bottom: 12px;
+        }
+
+        /* ============================================
+       RIGHT SIDEBAR - Now Playing
+    ============================================ */
+        .now-playing-sidebar {
+            background: rgba(10, 12, 18, 0.85);
+            backdrop-filter: blur(40px) saturate(200%);
+            border-left: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 28px 20px;
+        }
+
+        .album-art-large {
+            position: relative;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .album-art-large img {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 24px;
+            object-fit: cover;
+            box-shadow: 0 0 0 2px var(--spotify-green-glow), 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .neon-triangle {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 30px solid var(--spotify-green);
+            filter: drop-shadow(0 0 8px var(--spotify-green));
+            animation: pulseGlow 2s infinite;
+        }
+
+        .track-info-large {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .track-info-large h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .track-info-large p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .lyrics-container {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .lyric-line {
+            padding: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .lyric-line.active {
+            color: var(--spotify-green);
+            font-weight: 600;
+        }
+
+        /* ============================================
+       FIXED PLAYER BAR
+    ============================================ */
+        .player-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(40px);
+            border-top: 1px solid var(--glass-border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 100;
+        }
+
+        .now-playing-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 200px;
+        }
+
+        .mini-art {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--spotify-green), #1ed760);
+        }
+
+        .center-controls {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .playback-buttons {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .playback-buttons button {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.1s var(--transition-spring);
+        }
+
+        .playback-buttons button:active {
+            transform: scale(0.92);
+        }
+
+        .play-btn-large {
+            background: white !important;
+            color: black !important;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .seek-bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .seek-fill {
+            height: 100%;
+            background: var(--spotify-green);
+            border-radius: 2px;
+            width: 0%;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .zenith-container {
+                grid-template-columns: 240px 1fr 280px;
+            }
+
+            .quick-grid,
+            .recommendation-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .zenith-container {
+                grid-template-columns: 1fr;
+            }
+
+            .library-sidebar,
+            .now-playing-sidebar {
+                display: none;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--spotify-green);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="atmosphere-bg" id="atmosphereBg"></div>
+    <div class="noise-texture"></div>
+
+    <div class="zenith-container">
+        <!-- LEFT SIDEBAR -->
+        <div class="library-sidebar">
+            <div class="sidebar-header">
+                <h1>Your Library</h1>
+                <div class="pill-nav">
+                    <div class="pill active" data-filter="playlists">Playlists</div>
+                    <div class="pill" data-filter="spotify">By Spotify</div>
+                    <div class="pill" data-filter="byyou">By You</div>
+                </div>
+            </div>
+            <div class="mode-toggle-section">
+                <div class="mode-buttons">
+                    <button class="mode-btn active" data-mode="custom">🎛️ Custom Engine</button>
+                    <button class="mode-btn" data-mode="spotify">🎵 Spotify Player</button>
+                </div>
+            </div>
+            <div class="library-list" id="libraryList"></div>
+        </div>
+
+        <!-- MAIN CENTRAL VIEW -->
+        <div class="main-view">
+            <div class="main-header">
+                <div class="search-pill">
+                    <input type="text" id="globalSearch" placeholder="🔍 What do you want to play?">
+                </div>
+            </div>
+
+            <!-- Spotify Embed (Your Playlist) -->
+            <div class="spotify-embed-container" id="spotifyEmbedContainer">
+                <iframe id="spotifyPlayer" title="Spotify Embed: Recommendation Playlist"
+                    src="https://open.spotify.com/embed/playlist/0Xp4X8X39WfoBeY2JAzmkc?utm_source=generator&theme=0"
+                    width="100%" height="360" frameborder="0"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy">
+                </iframe>
+            </div>
+
+            <!-- Quick Access Grid -->
+            <div class="quick-grid" id="quickGrid"></div>
+
+            <!-- Made for You Section -->
+            <div class="shelf-header">
+                <h2>Made for ahmad khan</h2>
+                <span class="show-all">Show all</span>
+            </div>
+            <div class="recommendation-grid" id="recGrid"></div>
+        </div>
+
+        <!-- RIGHT SIDEBAR - Now Playing -->
+        <div class="now-playing-sidebar">
+            <div class="album-art-large">
+                <img id="currentAlbumArt" src="https://picsum.photos/300/300?random=1" alt="Album Art">
+                <div class="neon-triangle"></div>
+            </div>
+            <div class="track-info-large">
+                <h3 id="currentSongTitle">Spotify Ultra Zenith</h3>
+                <p id="currentArtist">Your premium audio experience</p>
+            </div>
+            <div class="action-icons" style="display: flex; justify-content: center; gap: 20px; margin-bottom: 20px;">
+                <i class="fas fa-heart" id="likeButton" style="color: var(--spotify-green); cursor: pointer;"></i>
+                <i class="fas fa-share-alt" style="cursor: pointer;"></i>
+            </div>
+            <div class="lyrics-container" id="lyricsContainer">
+                <div class="lyric-line">✨ Welcome to Spotify Ultra Zenith</div>
+                <div class="lyric-line">🎵 Your Spotify playlist is ready: 0Xp4X8X39WfoBeY2JAzmkc</div>
+                <div class="lyric-line">💚 Enjoy the ultimate audio experience</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIXED PLAYER BAR -->
+    <div class="player-bar">
+        <div class="now-playing-info">
+            <div class="mini-art" id="miniArt"></div>
+            <div class="track-details">
+                <h4 id="miniTitle">Spotify Ultra</h4>
+                <p id="miniArtist">Ready to play</p>
+            </div>
+            <i class="fas fa-heart" style="color: var(--spotify-green); font-size: 0.9rem;"></i>
+        </div>
+        <div class="center-controls">
+            <div class="playback-buttons">
+                <button id="shuffleBtn"><i class="fas fa-random"></i></button>
+                <button id="prevBtn"><i class="fas fa-step-backward"></i></button>
+                <button id="playPauseBtn" class="play-btn-large"><i class="fas fa-play"></i></button>
+                <button id="nextBtn"><i class="fas fa-step-forward"></i></button>
+                <button id="repeatBtn"><i class="fas fa-redo-alt"></i></button>
+            </div>
+            <div class="progress-area">
+                <span id="currentTimeDisplay">0:00</span>
+                <div class="seek-bar" id="seekBar">
+                    <div class="seek-fill" id="seekFill"></div>
+                </div>
+                <span id="durationDisplay">0:00</span>
+            </div>
+        </div>
+        <div class="right-controls" style="display: flex; gap: 16px; align-items: center;">
+            <i class="fas fa-volume-down"></i>
+            <div class="volume-slider" id="volumeSlider"
+                style="width: 80px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; cursor: pointer;">
+                <div class="seek-fill" id="volumeFill" style="width: 70%"></div>
+            </div>
+            <i class="fas fa-desktop"></i>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // SPOTIFY ULTRA ZENITH - COMPLETE APPLICATION
+        // With Your Playlist: 0Xp4X8X39WfoBeY2JAzmkc
+        // ============================================
+
+        // Music Database
+        const musicLibrary = [
+            { id: 1, title: "Midnight Pulse", artist: "Ahmad Khan", duration: 235, albumArt: "https://picsum.photos/300/300?random=1", lyrics: ["In the midnight hour...", "Pulse rising high...", "Feel the beat inside..."] },
+            { id: 2, title: "Neon Dreams", artist: "Zenith Collective", duration: 312, albumArt: "https://picsum.photos/300/300?random=2", lyrics: ["Neon lights calling...", "Dreams in the city...", "Running through the night..."] },
+            { id: 3, title: "Eternal Flow", artist: "Luna Wave", duration: 278, albumArt: "https://picsum.photos/300/300?random=3", lyrics: ["Flow like water...", "Eternal motion...", "Never ending journey..."] },
+            { id: 4, title: "Starlight Echo", artist: "Cosmic Drift", duration: 345, albumArt: "https://picsum.photos/300/300?random=4", lyrics: ["Stars above...", "Echo through time...", "Infinite space..."] },
+            { id: 5, title: "Bass Cascade", artist: "Subsonic", duration: 298, albumArt: "https://picsum.photos/300/300?random=5", lyrics: ["Feel the bass...", "Cascade of sound...", "Drop it now..."] }
+        ];
+
+        // Playlists
+        const playlists = [
+            { id: 'liked', title: "Liked Songs", count: "128 songs", icon: "❤️", isLiked: true },
+            { id: 1, title: "Electronic Mix", count: "45 songs", icon: "🎧" },
+            { id: 2, title: "Workout Beats", count: "32 songs", icon: "💪" },
+            { id: 3, title: "Chill Vibes", count: "56 songs", icon: "🌊" },
+            { id: 4, title: "Road Trip", count: "23 songs", icon: "🚗" }
+        ];
+
+        // Quick Access Items
+        const quickItems = [
+            { title: "Gym Rap Playlist 💪", desc: "High intensity beats" },
+            { title: "Chill Lofi Beats", desc: "Study & relax" },
+            { title: "Electronic Dance", desc: "Festival hits" },
+            { title: "Rock Classics", desc: "Legends only" }
+        ];
+
+        // ============================================
+        // AUDIO ENGINE
+        // ============================================
+        class AudioEngine {
+            constructor() {
+                this.audioElement = null;
+                this.isPlaying = false;
+                this.currentTrack = null;
+                this.onTimeUpdate = null;
+                this.onTrackEnd = null;
+            }
+
+            init() {
+                this.audioElement = new Audio();
+                this.audioElement.addEventListener('timeupdate', () => {
+                    if (this.onTimeUpdate) {
+                        this.onTimeUpdate(this.audioElement.currentTime, this.audioElement.duration);
+                    }
+                });
+                this.audioElement.addEventListener('ended', () => {
+                    if (this.onTrackEnd) this.onTrackEnd();
+                });
+            }
+
+            loadTrack(track) {
+                this.currentTrack = track;
+                // Using demo audio - replace with actual URLs
+                this.audioElement.src = `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${track.id}.mp3`;
+                this.audioElement.load();
+            }
+
+            play() {
+                this.audioElement.play();
+                this.isPlaying = true;
+            }
+
+            pause() {
+                this.audioElement.pause();
+                this.isPlaying = false;
+            }
+
+            togglePlay() {
+                if (this.isPlaying) {
+                    this.pause();
+                } else {
+                    this.play();
+                }
+                return this.isPlaying;
+            }
+
+            seek(time) {
+                this.audioElement.currentTime = time;
+            }
+
+            setVolume(value) {
+                this.audioElement.volume = value / 100;
+            }
+
+            getCurrentTime() { return this.audioElement.currentTime; }
+            getDuration() { return this.audioElement.duration; }
+        }
+
+        // ============================================
+        // UI ENGINE
+        // ============================================
+        class UIEngine {
+            constructor() {
+                this.currentMode = 'custom';
+            }
+
+            renderLibrary() {
+                const container = document.getElementById('libraryList');
+                container.innerHTML = playlists.map(playlist => `
+        <div class="playlist-card ${playlist.isLiked ? 'liked' : ''}" data-id="${playlist.id}">
+          <div class="playlist-image">${playlist.icon || '📀'}</div>
+          <div class="playlist-info">
+            <div class="playlist-title">${playlist.title}</div>
+            <div class="playlist-meta">${playlist.count}</div>
+          </div>
+        </div>
+      `).join('');
+            }
+
+            renderQuickGrid() {
+                const container = document.getElementById('quickGrid');
+                container.innerHTML = quickItems.map(item => `
+        <div class="quick-card">
+          <div class="artwork"></div>
+          <h3>${item.title}</h3>
+          <p>${item.desc}</p>
+        </div>
+      `).join('');
+            }
+
+            renderRecommendations() {
+                const container = document.getElementById('recGrid');
+                container.innerHTML = musicLibrary.map(track => `
+        <div class="rec-card" data-id="${track.id}">
+          <div class="artwork-large" style="background: linear-gradient(135deg, #1DB954, #1ed760);"></div>
+          <h4>${track.title}</h4>
+          <p>${track.artist}</p>
+        </div>
+      `).join('');
+            }
+
+            updateNowPlaying(track) {
+                if (!track) return;
+                document.getElementById('currentSongTitle').innerText = track.title;
+                document.getElementById('currentArtist').innerText = track.artist;
+                document.getElementById('miniTitle').innerText = track.title;
+                document.getElementById('miniArtist').innerText = track.artist;
+                document.getElementById('currentAlbumArt').src = track.albumArt;
+
+                // Update atmosphere
+                const colors = ['#1DB954', '#2ecc71', '#27ae60', '#229954'];
+                const randomColor = colors[track.id % colors.length];
+                document.getElementById('atmosphereBg').style.background = `radial-gradient(ellipse at 30% 40%, ${randomColor}20, #0a0a0f)`;
+
+                // Update lyrics
+                this.updateLyrics(track.lyrics);
+            }
+
+            updateLyrics(lyrics) {
+                const container = document.getElementById('lyricsContainer');
+                if (!lyrics) return;
+                container.innerHTML = lyrics.map(line => `
+        <div class="lyric-line">${line}</div>
+      `).join('');
+            }
+
+            updateProgress(current, duration) {
+                const percent = (current / duration) * 100;
+                document.getElementById('seekFill').style.width = `${percent}%`;
+                document.getElementById('currentTimeDisplay').innerText = this.formatTime(current);
+                document.getElementById('durationDisplay').innerText = this.formatTime(duration);
+            }
+
+            formatTime(seconds) {
+                if (isNaN(seconds)) return '0:00';
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            switchMode(mode) {
+                this.currentMode = mode;
+                const spotifyContainer = document.getElementById('spotifyEmbedContainer');
+                const customContent = document.querySelector('.quick-grid, .recommendation-grid');
+
+                if (mode === 'spotify') {
+                    spotifyContainer.style.display = 'block';
+                    document.querySelector('.quick-grid').style.opacity = '0.5';
+                    document.querySelector('.recommendation-grid').style.opacity = '0.5';
+                    document.querySelector('.shelf-header').style.opacity = '0.5';
+                } else {
+                    spotifyContainer.style.display = 'block';
+                    document.querySelector('.quick-grid').style.opacity = '1';
+                    document.querySelector('.recommendation-grid').style.opacity = '1';
+                    document.querySelector('.shelf-header').style.opacity = '1';
+                }
+            }
+        }
+
+        // ============================================
+        // MAIN APPLICATION
+        // ============================================
+        class SpotifyUltraZenith {
+            constructor() {
+                this.audioEngine = new AudioEngine();
+                this.uiEngine = new UIEngine();
+                this.currentTrackIndex = 0;
+                this.playlistId = '0Xp4X8X39WfoBeY2JAzmkc';
+            }
+
+            init() {
+                this.audioEngine.init();
+                this.uiEngine.renderLibrary();
+                this.uiEngine.renderQuickGrid();
+                this.uiEngine.renderRecommendations();
+                this.setupEventListeners();
+                this.setupKeyboardShortcuts();
+                this.setupModeToggle();
+
+                this.audioEngine.onTimeUpdate = (current, duration) => {
+                    this.uiEngine.updateProgress(current, duration);
+                };
+
+                this.audioEngine.onTrackEnd = () => this.playNext();
+
+                // Display playlist info
+                console.log(`🎵 Spotify Playlist Loaded: ${this.playlistId}`);
+                document.getElementById('lyricsContainer').innerHTML += `
+        <div class="lyric-line" style="color: #1DB954;">🎵 Playlist ID: ${this.playlistId}</div>
+        <div class="lyric-line">✨ Ready to play - Click on any track!</div>
+      `;
+            }
+
+            playTrack(track, index) {
+                this.currentTrackIndex = index;
+                this.audioEngine.loadTrack(track);
+                this.audioEngine.play();
+                this.uiEngine.updateNowPlaying(track);
+                document.getElementById('playPauseBtn').innerHTML = '<i class="fas fa-pause"></i>';
+            }
+
+            playNext() {
+                const nextIndex = (this.currentTrackIndex + 1) % musicLibrary.length;
+                this.playTrack(musicLibrary[nextIndex], nextIndex);
+            }
+
+            togglePlayPause() {
+                const isPlaying = this.audioEngine.togglePlay();
+                document.getElementById('playPauseBtn').innerHTML = isPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
+            }
+
+            setupEventListeners() {
+                document.getElementById('playPauseBtn').onclick = () => this.togglePlayPause();
+                document.getElementById('prevBtn').onclick = () => {
+                    const prevIndex = (this.currentTrackIndex - 1 + musicLibrary.length) % musicLibrary.length;
+                    this.playTrack(musicLibrary[prevIndex], prevIndex);
+                };
+                document.getElementById('nextBtn').onclick = () => this.playNext();
+
+                const seekBar = document.getElementById('seekBar');
+                seekBar.onclick = (e) => {
+                    const rect = seekBar.getBoundingClientRect();
+                    const percent = (e.clientX - rect.left) / rect.width;
+                    this.audioEngine.seek(percent * this.audioEngine.getDuration());
+                };
+
+                const volumeSlider = document.getElementById('volumeSlider');
+                volumeSlider.onclick = (e) => {
+                    const rect = volumeSlider.getBoundingClientRect();
+                    const percent = (e.clientX - rect.left) / rect.width;
+                    this.audioEngine.setVolume(percent * 100);
+                    document.getElementById('volumeFill').style.width = `${percent * 100}%`;
+                };
+
+                document.querySelectorAll('.rec-card').forEach((card, idx) => {
+                    card.onclick = () => this.playTrack(musicLibrary[idx], idx);
+                });
+
+                document.getElementById('likeButton').onclick = () => {
+                    const heart = document.getElementById('likeButton');
+                    heart.style.transform = 'scale(1.3)';
+                    setTimeout(() => heart.style.transform = '', 200);
+                };
+            }
+
+            setupKeyboardShortcuts() {
+                window.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space') {
+                        e.preventDefault();
+                        this.togglePlayPause();
+                    }
+                    if (e.code === 'KeyL') {
+                        const heart = document.getElementById('likeButton');
+                        heart.style.transform = 'scale(1.3)';
+                        setTimeout(() => heart.style.transform = '', 200);
+                    }
+                    if (e.code === 'Slash') {
+                        e.preventDefault();
+                        document.getElementById('globalSearch').focus();
+                    }
+                    if (e.code === 'KeyM') {
+                        this.audioEngine.setVolume(0);
+                        document.getElementById('volumeFill').style.width = '0%';
+                    }
+                    if (e.code === 'ArrowLeft') {
+                        this.audioEngine.seek(this.audioEngine.getCurrentTime() - 5);
+                    }
+                    if (e.code === 'ArrowRight') {
+                        this.audioEngine.seek(this.audioEngine.getCurrentTime() + 5);
+                    }
+                });
+            }
+
+            setupModeToggle() {
+                const modeBtns = document.querySelectorAll('.mode-btn');
+                modeBtns.forEach(btn => {
+                    btn.onclick = () => {
+                        const mode = btn.dataset.mode;
+                        this.uiEngine.switchMode(mode);
+                        modeBtns.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                    };
+                });
+            }
+        }
+
+        // Initialize the application
+        const app = new SpotifyUltraZenith();
+        app.init();
+        window.app = app;
+    </script>
+</body>
+
+</html>
